@@ -1,4 +1,6 @@
-# Roll Club v28
+# Roll Club v29
+
+The wheelchair control tab and guide hide when the pause menu or map opens and return during gameplay.
 
 A Windows x64 ViceHook plugin for GTA VI story mode. Ride the wheelchair parked outside the lakehouse, switch between Realistic and Chaotic handling, and customize the paint.
 

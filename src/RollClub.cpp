@@ -13,15 +13,16 @@ static bool exists(Entity e){return e.valid()&&ENTITY::DOES_ENTITY_EXIST(e);}
 #include "ChairPause.h"
 #include "Parking.h"
 #include "Guide.h"
+#include "HudVisibility.h"
 #include "Paint.h"
 void run(){
- Parking parking; ChairPause chairPause;
+ HudVisibility hud; Parking parking; ChairPause chairPause;
  Vehicle chair{};
  Ped protectedPed{};
  bool chaos=false, shield=false, upgrade=false;
  ChairPaint paint; int rims=-1;
  ULONGLONG last=0, report=0; Motion motion{}; Vehicle previous{};
- logLine("Roll Club 28 loaded");
+ logLine("Roll Club 29 loaded");
  for(;;){
   scriptWait(0);
   Ped p=PLAYER::PLAYER_PED_ID();
@@ -37,7 +38,7 @@ void run(){
   DWORD pid=0; GetWindowThreadProcessId(GetForegroundWindow(),&pid);
   bool focus=pid==GetCurrentProcessId();
   paint.tick(focus&&seated,v);
-  if(focus&&seated){
+  if(focus&&seated&&hud.gameplay()){
    if(held(VK_OEM_2))drawGuide(chaos,shield,upgrade,chairPause.paused,paint.label());
    else drawControlTab();
   }
@@ -118,5 +119,3 @@ BOOL WINAPI DllMain(HMODULE m,DWORD reason,LPVOID){
  if(reason==DLL_PROCESS_DETACH){keyboardHandlerUnregister(paintKey);scriptUnregister(m);}
  return TRUE;
 }
-
-

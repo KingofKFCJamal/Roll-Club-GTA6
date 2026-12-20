@@ -12,7 +12,7 @@ if not defined VSCMD_VER (
 if not exist build mkdir build
 lib /nologo /def:src\ViceHook.def /machine:x64 /out:build\ViceHook.lib || exit /b 1
 cl /nologo /std:c++17 /O2 /MT /EHsc /LD /I"%VH%\sdk\inc" /I"%VH%\menu" src\RollClub.cpp /Fobuild\RollClub.obj build\ViceHook.lib user32.lib /link /OUT:build\RollClub.asi || exit /b 1
-for %%i in (test paint_test parking_test) do (
+for %%i in (test paint_test parking_test hud_test) do (
  cl /nologo /std:c++17 /MT /EHsc /I"%VH%\menu" tests\%%i.cpp /Fobuild\%%i.obj /Febuild\%%i.exe || exit /b 1
  build\%%i.exe || exit /b 1
 )

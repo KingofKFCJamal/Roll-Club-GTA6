@@ -12,3 +12,6 @@ nativeCall
 logLine
 keyboardHandlerRegister
 keyboardHandlerUnregister
+getGameBase
+getGameVersion
+getPadState
