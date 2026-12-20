@@ -1,0 +1,20 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+if not defined VH set "VH=%LOCALAPPDATA%\AmericasLauncher\sources\vicehook"
+if not exist "%VH%\menu\spawnlist.h" (
+ echo Set VH to the ViceHook source root.
+ exit /b 1
+)
+if not defined VSCMD_VER (
+ for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x64
+)
+if not exist build mkdir build
+lib /nologo /def:src\ViceHook.def /machine:x64 /out:build\ViceHook.lib || exit /b 1
+cl /nologo /std:c++17 /O2 /MT /EHsc /LD /I"%VH%\sdk\inc" /I"%VH%\menu" src\RollClub.cpp /Fobuild\RollClub.obj build\ViceHook.lib user32.lib /link /OUT:build\RollClub.asi || exit /b 1
+for %%i in (test paint_test parking_test) do (
+ cl /nologo /std:c++17 /MT /EHsc /I"%VH%\menu" tests\%%i.cpp /Fobuild\%%i.obj /Febuild\%%i.exe || exit /b 1
+ build\%%i.exe || exit /b 1
+)
+dumpbin /imports build\RollClub.asi > build\imports.txt
+echo Release build and tests passed.
