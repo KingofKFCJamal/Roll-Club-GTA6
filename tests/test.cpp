@@ -12,4 +12,3 @@ int main(){
   tick(1,-direction,true);assert(m.speed==0&&m.yaw==0);
  }
 }
-

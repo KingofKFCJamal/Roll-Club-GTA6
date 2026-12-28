@@ -28,4 +28,3 @@ int main(){
  missing=true;step();assert(count==2);
  Parking reload;nearby=2;reload.update(1);assert(reload.tracked==2&&count==2);
 }
-

@@ -36,6 +36,18 @@ static bool menuVisible(uint32_t build,uintptr_t base){
          componentVisible(base,table,count,0x8646b488u);   // map
  }__except(EXCEPTION_EXECUTE_HANDLER){return false;}
 }
+static bool hudCanDraw() {
+    static int lastGameTime = 0;
+    static uint64_t lastAdvanceAt = 0;
+    const uint64_t now = GetTickCount64();
+    const int gameTime = MISC::GET_GAME_TIMER();
+    if (!lastAdvanceAt || gameTime != lastGameTime) {
+        lastGameTime = gameTime;
+        lastAdvanceAt = now;
+    }
+    if (now - lastAdvanceAt > 150 || (GetAsyncKeyState(VK_ESCAPE) & 0x8000)) return false;
+    return CAM::IS_SCREEN_FADED_IN() != FALSE;
+}
 struct HudVisibility {
  ULONGLONG hideUntil=0;
  bool visible(ULONGLONG now,bool opening,bool inMenu,float frameTime){
@@ -45,8 +57,9 @@ struct HudVisibility {
  }
  bool gameplay(){
   VhPad pad{};
-  bool opening=held(VK_ESCAPE)||(getPadState(&pad)&&(pad.buttons&0x0010)!=0);
+  bool opening=(GetAsyncKeyState(VK_ESCAPE)&0x8000)!=0||(getPadState(&pad)&&(pad.buttons&0x0010)!=0);
+  bool ready=hudCanDraw();
   return visible(GetTickCount64(),opening,menuVisible(getGameVersion(),
-    reinterpret_cast<uintptr_t>(getGameBase())),MISC::GET_FRAME_TIME());
+    reinterpret_cast<uintptr_t>(getGameBase())),MISC::GET_FRAME_TIME()) && ready;
  }
 };

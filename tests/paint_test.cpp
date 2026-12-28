@@ -33,4 +33,3 @@ int main(){
  }
  assert(kit==1&&removed==32);
 }
-

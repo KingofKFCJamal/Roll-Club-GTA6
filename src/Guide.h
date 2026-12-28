@@ -17,7 +17,7 @@ static void drawControlTab(){
  drawText("/",x+.074f*u,y+.009f,.018f,0x0B1422FF,1);
  drawText("for controls",x+.098f*u,y+.011f,.016f,0xF3F7FBFF,0);
 }
-static void drawGuide(bool chaos,bool shield,bool assist,bool paused,const char* paint){
+static void drawGuide(bool chaos,bool armed,bool freeAim,bool belted,bool shield,bool assist,bool paused,const char* paint,const Flight& flight,const char* helmet,bool automatic){
  const float unit=hudUnit();
  const float left=1.f-.535f*unit;
  constexpr uint32_t ink=0xF3F7FBFF,muted=0xADC1D2FF,mint=0x62E6C3FF,amber=0xFFCA78FF;
@@ -27,13 +27,13 @@ static void drawGuide(bool chaos,bool shield,bool assist,bool paused,const char*
  auto text=[&](const char* s,float x,float y,float size,uint32_t color,int align=0){
   drawText(s,left+x*unit,y,size,color,align);
  };
- rect(.006f,.062f,.5f,.581f,0x03080E80);
- rect(0,.055f,.5f,.581f,0x0B1422F7);
+ rect(.006f,.062f,.5f,.701f,0x03080E80);
+ rect(0,.055f,.5f,.701f,0x0B1422F7);
  rect(0,.055f,.5f,.004f,paused?amber:mint);
  rect(0,.059f,.5f,.067f,0x16283BFF);
  text("ROLL CLUB",.021f,.071f,.029f,ink);
  text("KEYBOARD GUIDE",.022f,.102f,.014f,muted);
- text(paused?"PAUSED":chaos?"CHAOTIC":"REALISTIC",.478f,.081f,.018f,paused||chaos?amber:mint,2);
+ text(paused?"PAUSED":armed?"GUN MODE":chaos?"CHAOTIC":"REALISTIC",.478f,.081f,.018f,paused||chaos?amber:mint,2);
  float y=.136f;
  auto section=[&](const char* name){
   text(name,.022f,y,.015f,mint);
@@ -48,22 +48,33 @@ static void drawGuide(bool chaos,bool shield,bool assist,bool paused,const char*
   y+=.030f;
  };
  section("MOVEMENT");
- row("W A S D","Drive and steer");
+ row("W A S D",flight.active?"Thrust, brake, bank":"Drive and steer");
  row("SPACE / X","Brake");
- row("SHIFT","Boost","HOLD");
- row("Z","Jump");
- row("B","Wheelie");
- row("N + A / D","Drift");
- row("F","Enter or exit chair");
+ row("SHIFT",flight.active?"Rocket boost":"Boost","HOLD");
+ row("Z",flight.active?"Powered climb":"Jump");
+ row("B",flight.active?"Pitch down":"Wheelie");
+
+ if(armed)row("LMB / RT","Twin guns","FIRE",amber);
+ else if(flight.active)row("1","Cycle to Gun Mode");
+ else row("N + A / D","Drift");
+ if(flight.active)row("K","Seatbelt",belted?"FASTENED":"OFF",belted?mint:amber);
+ else row("F","Use item or door","STOP",mint);
+ if(flight.active)row("7","Begin landing");
+ else row("SHIFT + F","Exit chair");
  y+=.006f;section("CHAIR SETTINGS");
- row("1","Ride mode",chaos?"CHAOTIC":"REALISTIC",chaos?amber:mint);
+ row("1","Ride mode",armed?"GUN MODE":chaos?"CHAOTIC":"REALISTIC",chaos?amber:mint);
  row("2","Protection",shield?"ON":"OFF",shield?mint:muted);
  row("3","Power assist",assist?"ON":"OFF",assist?mint:muted);
  row("4 / NUM 4","Requested",paint,mint);
  row("5","Next rims");
  row("6",paused?"Resume controls":"Pause controls",paused?"PAUSED":"ACTIVE",paused?amber:mint);
- rect(0,.592f,.5f,.044f,0x16283BFF);
- text("Release / to close",.25f,.604f,.017f,muted,1);
+ row("7","Twin rocket flight",flight.landing?"LANDING":flight.active?(flight.launched?"FLYING":"RUNWAY"):"OFF",mint);
+
+ row("8","Helmet when stopped",helmet,mint);
+ row("9","Auto helmet at rest",automatic?"ON":"OFF",mint);
+ rect(0,.712f,.5f,.044f,0x16283BFF);
+ if(armed){
+  text("G   Toggle free aim",.022f,.723f,.017f,ink);
+  text(freeAim?"CAMERA":"FIXED",.478f,.723f,.017f,mint,2);
+ }else text("Release / to close",.25f,.724f,.017f,muted,1);
 }
-
-

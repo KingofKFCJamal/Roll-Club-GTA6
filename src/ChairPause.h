@@ -22,4 +22,3 @@ struct ChairPause {
   logLine(text);
  }
 };
-

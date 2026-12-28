@@ -15,3 +15,6 @@ keyboardHandlerUnregister
 getGameBase
 getGameVersion
 getPadState
+spawnObject
+nativeExists
+spawnPed
